@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarePlus HMS — Hospital Management System (Java Collection Framework)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== 1. LOGIN SCREEN (START -> User Login) ==================== -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-container">
+      <div class="login-hero">
+        <div class="brand-pill">Java Collection Framework Edition</div>
+        <h1>CarePlus Hospital Management System</h1>
+        <p class="hero-desc">
+          Manage patient registrations, doctors, appointments, medical records, billing, and clinical reports — powered live by Java's
+          <code>ArrayList</code>, <code>HashMap</code>, and <code>HashSet</code>.
+        </p>
+
+        <div class="hero-flowchart">
+          <div class="hf-step active"><span class="hf-dot start"></span> START</div>
+          <span class="hf-arrow">→</span>
+          <div class="hf-step current"><span class="hf-dot login"></span> User Login</div>
+          <span class="hf-arrow">→</span>
+          <div class="hf-step"><span class="hf-dot"></span> Main Menu</div>
+          <span class="hf-arrow">→</span>
+          <div class="hf-step"><span class="hf-dot"></span> 6 Core Modules</div>
+          <span class="hf-arrow">→</span>
+          <div class="hf-step"><span class="hf-dot"></span> Update DB</div>
+        </div>
+
+        <div class="collection-badges">
+          <div class="cb-item">
+            <strong>HashMap&lt;K, V&gt;</strong>
+            <span>O(1) lookup for Patients, Doctors, Records &amp; Bills</span>
+          </div>
+          <div class="cb-item">
+            <strong>ArrayList&lt;E&gt;</strong>
+            <span>Ordered dynamic lists &amp; appointment queues</span>
+          </div>
+          <div class="cb-item">
+            <strong>HashSet&lt;E&gt;</strong>
+            <span>Zero duplicate phones, licenses &amp; double-booked slots</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="logo-mark">+</div>
+          <div>
+            <h2>User Login</h2>
+            <p>Sign in to enter the Main Menu</p>
+          </div>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" placeholder="e.g. admin" value="admin" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="••••••••" value="admin123" required />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In &amp; Open Main Menu</button>
+        </form>
+
+        <div class="demo-accounts">
+          <span>Quick-fill demo roles:</span>
+          <div class="demo-pills">
+            <button type="button" class="pill-btn" data-user="admin" data-pass="admin123">Admin (admin)</button>
+            <button type="button" class="pill-btn" data-user="doctor" data-pass="doc123">Doctor (doctor)</button>
+            <button type="button" class="pill-btn" data-user="staff" data-pass="staff123">Staff (staff)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ENDED SESSION SCREEN (Continue Operation? -> No -> END) ==================== -->
+  <section id="end-screen" class="end-screen hidden">
+    <div class="end-card">
+      <div class="end-badge">END</div>
+      <h2>Session Completed Safely</h2>
+      <p>
+        All changes were persisted to the hospital database snapshot. As shown in the system flowchart,
+        selecting <strong>No</strong> at <em>Continue Operation?</em> terminates the active workflow cleanly.
+      </p>
+      <div id="end-summary" class="end-summary"></div>
+      <button id="restart-btn" class="btn btn-primary">START New Session (Return to Login)</button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar: Main Menu -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">+</div>
+        <div>
+          <div class="brand-title">CarePlus HMS</div>
+          <div class="brand-sub">Java Collections</div>
+        </div>
+      </div>
+
+      <div class="nav-label">MAIN MENU</div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span> Overview &amp; Flowchart
+        </button>
+        <button class="nav-item" data-view="patients">
+          <span class="nav-icon">✚</span> Patient Management
+        </button>
+        <button class="nav-item" data-view="doctors">
+          <span class="nav-icon">⚕</span> Doctor Management
+        </button>
+        <button class="nav-item" data-view="appointments">
+          <span class="nav-icon">◷</span> Appointment Management
+        </button>
+        <button class="nav-item" data-view="records">
+          <span class="nav-icon">▤</span> Medical Records
+        </button>
+        <button class="nav-item" data-view="billing">
+          <span class="nav-icon">◈</span> Billing Management
+        </button>
+        <button class="nav-item" data-view="reports">
+          <span class="nav-icon">▥</span> Reports
+        </button>
+      </nav>
+
+      <div class="nav-label">JAVA ENGINE</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item" data-view="collections">
+          <span class="nav-icon">{}</span> Collections Inspector
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-display-name">Admin</div>
+            <div class="user-role" id="user-display-role">Administrator</div>
+          </div>
+        </div>
+        <button id="end-session-btn" class="btn btn-danger-outline btn-full btn-sm">
+          Continue Operation? → No (END)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Flowchart Execution Bar -->
+      <header class="topbar">
+        <div class="flow-status">
+          <span class="flow-pill done">1. Login ✓</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-pill done">2. Main Menu</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-pill active" id="flow-current-module">3. Overview</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-pill" id="flow-db-pill">4. DB Saved</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-pill done">5. Display Result</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="firebase-status-pill" class="firebase-pill" title="View Firebase Cloud Sync details">
+            <span class="fb-dot"></span>
+            <span id="firebase-status-text">Firebase: Connecting...</span>
+          </button>
+          <span class="save-timestamp" id="last-saved-label">Saved</span>
+          <button id="pull-firebase-btn" class="btn btn-outline btn-sm">
+            ↓ Pull Firebase
+          </button>
+          <button id="save-db-btn" class="btn btn-teal btn-sm">
+            Update Database (Save All Changes)
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Banner -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- View Container -->
+      <main class="content">
+
+        <!-- ========== VIEW: DASHBOARD & FLOWCHART ========== -->
+        <section id="view-dashboard" class="view active">
+          <div class="view-header">
+            <div>
+              <h1>Hospital Operations &amp; Interactive Flowchart</h1>
+              <p class="subtitle">Click any module in the flowchart below to jump straight into its operations.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="dashboard-split">
+            <!-- Interactive Flowchart Diagram -->
+            <div class="card flowchart-card">
+              <div class="card-header">
+                <h3>Hospital Management System — Live Flowchart</h3>
+                <span class="badge badge-teal">Interactive</span>
+              </div>
+              <div class="flowchart-visual">
+                <div class="fc-node fc-start">START</div>
+                <div class="fc-line">↓</div>
+                <div class="fc-node fc-login">User Login (Authenticated)</div>
+                <div class="fc-line">↓</div>
+                <div class="fc-node fc-menu">Main Menu (Select Module)</div>
+                <div class="fc-branch-bar"></div>
+                <div class="fc-modules-grid">
+                  <button class="fc-mod mod-green" data-goto="patients">
+                    <strong>Patient Management</strong>
+                    <span>Add • View • Update • Delete</span>
+                    <em>HashMap + HashSet</em>
+                  </button>
+                  <button class="fc-mod mod-amber" data-goto="doctors">
+                    <strong>Doctor Management</strong>
+                    <span>Add • View • Update • Delete</span>
+                    <em>HashMap + HashSet</em>
+                  </button>
+                  <button class="fc-mod mod-purple" data-goto="appointments">
+                    <strong>Appointment Mgmt</strong>
+                    <span>Book • View • Cancel</span>
+                    <em>ArrayList + HashSet</em>
+                  </button>
+                  <button class="fc-mod mod-cyan" data-goto="records">
+                    <strong>Medical Records</strong>
+                    <span>Add • View • Update • Delete</span>
+                    <em>HashMap&lt;ID, List&gt;</em>
+                  </button>
+                  <button class="fc-mod mod-orange" data-goto="billing">
+                    <strong>Billing Management</strong>
+                    <span>Generate • View • Payment</span>
+                    <em>HashMap + ArrayList</em>
+                  </button>
+                  <button class="fc-mod mod-pink" data-goto="reports">
+                    <strong>Reports</strong>
+                    <span>Patient • Doctor • Appt</span>
+                    <em>Collections Stream</em>
+                  </button>
+                </div>
+                <div class="fc-branch-bar"></div>
+                <div class="fc-line">↓</div>
+                <div class="fc-node fc-db" id="fc-db-node">Update Database (Save All Changes)</div>
+                <div class="fc-line">↓</div>
+                <div class="fc-node fc-display">Display Information (Show Result)</div>
+                <div class="fc-line">↓</div>
+                <div class="fc-bottom-row">
+                  <span class="fc-yes">Yes ↺ (Loop to Main Menu)</span>
+                  <div class="fc-diamond">Continue Operation?</div>
+                  <button class="fc-no-btn" id="fc-end-btn">No → END</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Collection Activity Feed -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Java Collection Execution Trace</h3>
+                <button class="btn btn-ghost btn-sm" data-goto="collections">Inspect Memory →</button>
+              </div>
+              <div id="dashboard-ops-log" class="ops-log"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: PATIENT MANAGEMENT ========== -->
+        <section id="view-patients" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Patient Management</h1>
+              <p class="subtitle">Uses <code>HashMap&lt;String, Patient&gt;</code> for O(1) ID lookup, <code>ArrayList&lt;Patient&gt;</code> for listing, and <code>HashSet&lt;String&gt;</code> to prevent duplicate phone numbers.</p>
+            </div>
+            <button class="btn btn-primary" id="open-add-patient">+ Add Patient</button>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <input type="search" id="patient-search" class="search-input" placeholder="Search by Patient ID, name, phone, or blood group..." />
+              <span class="count-pill" id="patient-count-pill">0 Patients</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Age / Gender</th>
+                    <th>Blood Group</th>
+                    <th>Phone (Unique)</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="patients-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: DOCTOR MANAGEMENT ========== -->
+        <section id="view-doctors" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Doctor Management</h1>
+              <p class="subtitle">Uses <code>HashMap&lt;String, Doctor&gt;</code> and <code>HashSet&lt;String&gt;</code> for unique medical licenses and specializations.</p>
+            </div>
+            <button class="btn btn-primary" id="open-add-doctor">+ Add Doctor</button>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <input type="search" id="doctor-search" class="search-input" placeholder="Search doctors by name, specialization, or license..." />
+              <select id="doctor-spec-filter" class="filter-select">
+                <option value="">All Specializations</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>License #</th>
+                    <th>Schedule</th>
+                    <th>Fee</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="doctors-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: APPOINTMENT MANAGEMENT ========== -->
+        <section id="view-appointments" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Appointment Management</h1>
+              <p class="subtitle">Uses <code>ArrayList&lt;Appointment&gt;</code> for scheduling and <code>HashSet&lt;String&gt;</code> (<code>doctorId|date|slot</code>) to prevent double-booking.</p>
+            </div>
+            <button class="btn btn-primary" id="open-book-appointment">+ Book Appointment</button>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <input type="search" id="appointment-search" class="search-input" placeholder="Search by patient, doctor, or appointment ID..." />
+              <select id="appointment-status-filter" class="filter-select">
+                <option value="">All Statuses</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Appt ID</th>
+                    <th>Patient</th>
+                    <th>Doctor &amp; Dept</th>
+                    <th>Date &amp; Time Slot</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appointments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: MEDICAL RECORDS ========== -->
+        <section id="view-records" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Medical Records</h1>
+              <p class="subtitle">Indexed via <code>HashMap&lt;String, ArrayList&lt;MedicalRecord&gt;&gt;</code> mapping each Patient ID to their clinical history.</p>
+            </div>
+            <button class="btn btn-primary" id="open-add-record">+ Add Record</button>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <input type="search" id="record-search" class="search-input" placeholder="Search by diagnosis, patient, or doctor..." />
+              <select id="record-patient-filter" class="filter-select">
+                <option value="">All Patients</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Record ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Visit Date</th>
+                    <th>Diagnosis</th>
+                    <th>Prescription</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: BILLING MANAGEMENT ========== -->
+        <section id="view-billing" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Billing Management</h1>
+              <p class="subtitle">Uses <code>HashMap&lt;String, Bill&gt;</code> and <code>ArrayList&lt;Bill&gt;</code> for invoice generation, itemized charges, and payment details.</p>
+            </div>
+            <button class="btn btn-primary" id="open-generate-bill">+ Generate Bill</button>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="billing-kpis"></div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <input type="search" id="bill-search" class="search-input" placeholder="Search invoices by Bill ID or Patient..." />
+              <select id="bill-status-filter" class="filter-select">
+                <option value="">All Payment Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bill ID</th>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Breakdown (Consult / Lab / Meds)</th>
+                    <th>Total</th>
+                    <th>Payment Details</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bills-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: REPORTS ========== -->
+        <section id="view-reports" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Hospital Reports</h1>
+              <p class="subtitle">Aggregated dynamically from Java Collections — Patient Report, Doctor Report, and Appointment Report.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-outline" id="export-report-csv">Export CSV</button>
+              <button class="btn btn-primary" onclick="window.print()">Print Report</button>
+            </div>
+          </div>
+
+          <div class="report-tabs">
+            <button class="tab-btn active" data-report="patient">Patient Report</button>
+            <button class="tab-btn" data-report="doctor">Doctor Report</button>
+            <button class="tab-btn" data-report="appointment">Appointment Report</button>
+          </div>
+
+          <div class="report-charts" id="report-charts"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 id="report-table-title">Patient Report</h3>
+              <span class="badge badge-teal" id="report-count-badge">0 rows</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="report-thead"></thead>
+                <tbody id="report-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: JAVA COLLECTIONS INSPECTOR ========== -->
+        <section id="view-collections" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Java Collection Framework Live Inspector</h1>
+              <p class="subtitle">Real-time view of the active <code>HashMap</code>, <code>ArrayList</code>, and <code>HashSet</code> instances running inside the Java backend.</p>
+            </div>
+            <button class="btn btn-outline" id="refresh-collections-btn">↻ Refresh Snapshot</button>
+          </div>
+
+          <div class="card firebase-sync-card" id="firebase-sync-card">
+            <div class="card-header">
+              <div>
+                <h3>Firebase Cloud Firestore Sync</h3>
+                <p class="subtitle">Project: <code>hospital-management-syst-2af8d</code> • Collections: <code>hms_patients</code>, <code>hms_doctors</code>, <code>hms_appointments</code>, <code>hms_records</code>, <code>hms_bills</code></p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-outline btn-sm" id="fb-card-pull">↓ Pull from Firebase</button>
+                <button class="btn btn-primary btn-sm" id="fb-card-push">↑ Push All to Firebase</button>
+              </div>
+            </div>
+            <div id="firebase-card-status" class="firebase-card-status">Checking Firebase connection...</div>
+          </div>
+
+          <div class="collections-grid" id="collections-grid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Collection Operations Log</h3>
+              <span class="badge badge-teal">Live Backend Trace</span>
+            </div>
+            <div id="collections-ops-log" class="ops-log"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== REUSABLE MODAL ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="firebase-service.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
